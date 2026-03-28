@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Order WebSocket Test</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/sockjs-client@1/dist/sockjs.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/stompjs@2.3.3/lib/stomp.min.js"></script>
+
+    <style>
+
+        body{
+            font-family: Arial;
+        }
+
+        button{
+            margin:5px;
+            padding:8px 15px;
+        }
+
+        #orders{
+            display:flex;
+            flex-wrap:wrap;
+            gap:15px;
+            margin-top:20px;
+        }
+
+        .card{
+            border:1px solid #ccc;
+            border-radius:10px;
+            padding:15px;
+            width:250px;
+            box-shadow:0 3px 8px rgba(0,0,0,0.2);
+        }
+
+        .card h3{
+            margin:0 0 10px 0;
+        }
+
+        .item{
+            margin-bottom:5px;
+        }
+
+        .price{
+            margin-top:10px;
+            font-weight:bold;
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<h2>Order System Test</h2>
+
+<button onclick="connect()">Connect WebSocket</button>
+<button onclick="subscribe()">Subscribe Orders</button>
+<button onclick="createOrder()">Create Order (REST API)</button>
+
+<h3>Status</h3>
+<p id="status">Disconnected</p>
+
+<div id="orders"></div>
+
+<script>
+
+    let stompClient = null;
+
+    function connect(){
+
+        const socket = new SockJS("http://localhost:8080/orders");
+
+        stompClient = Stomp.over(socket);
+
+        stompClient.connect({}, function(frame){
+
+            document.getElementById("status").innerText="Connected";
+
+            console.log("Connected:",frame);
+        });
+    }
+
+    function subscribe(){
+
+        stompClient.subscribe("/topic/orders", function(message){
+
+            const order = JSON.parse(message.body);
+
+            console.log("Received:",order);
+
+            renderOrder(order);
+
+        });
+
+        console.log("Subscribed to /topic/orders");
+    }
+
+    function createOrder(){
+
+        fetch("http://localhost:8080/Order",{
+
+            method:"POST",
+
+            headers:{
+                "Content-Type":"application/json"
+            },
+
+            body:JSON.stringify({
+                orderItems:[],
+                status:"PLACED"
+            })
+
+        })
+        .then(res=>res.json())
+        .then(order=>{
+            console.log("Order Created:",order);
+            renderOrder(order);
+        })
+        .catch(err=>console.error(err));
+    }
+
+    function renderOrder(order){
+
+        const container = document.getElementById("orders");
+
+        const card = document.createElement("div");
+        card.className = "card";
+
+        let itemsHTML = "";
+
+        order.items.forEach(item => {
+
+            itemsHTML += `
+            <div class="item">
+                <b>${item.foodSubCat.foodName}</b><br>
+                Quantity: ${item.quantity}<br>
+                Item Price: ₹${item.totalPrice}
+            </div>
+            <hr>
+            `;
+        });
+
+        card.innerHTML = `
+            <h3>Order #${order.id}</h3>
+            <p><b>Payment:</b> ${order.paymentStatus}</p>
+            ${itemsHTML}
+            <div class="price">Total: ₹${order.total}</div>
+        `;
+
+        container.appendChild(card);
+    }
+
+</script>
+
+</body>
+</html>
