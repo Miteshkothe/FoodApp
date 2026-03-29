@@ -28,7 +28,14 @@ public class JwtFilter  extends OncePerRequestFilter{
                                     HttpServletResponse response,
                                     FilterChain chain)
             throws ServletException, IOException {
-        if (request.getServletPath().startsWith("/orders")) {
+        String path = request.getServletPath();
+        String method = request.getMethod();
+
+        if (
+                (path.equals("/public/login") && method.equals("POST")) ||
+                        (path.equals("/public/signUp") && method.equals("POST")) ||
+                        (path.equals("/Food/food") && method.equals("GET"))||(path.equals("/Food/subfood") && method.equals("GET"))
+        ) {
             chain.doFilter(request, response);
             return;
         }

@@ -20,7 +20,7 @@ public class User {
     private Long id;
     private Long regNum;
     @Column(nullable = false)
-    private String userName;
+    private String username;
     private String firstName;
     private String lastName;
     @Column(nullable = false)

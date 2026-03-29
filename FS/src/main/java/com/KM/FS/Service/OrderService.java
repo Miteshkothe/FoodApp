@@ -30,8 +30,8 @@ public class OrderService {
     private UserService userService;
     public Orders order(Orders orders){
         Authentication auth= SecurityContextHolder.getContext().getAuthentication();
-        String userName= auth.getName();
-        User user=userService.findByUserName(userName);
+        String username= auth.getName();
+        User user=userService.findByUsername(username);
         Double total=0.0;
         for(OrderItem o:orders.getItems()){
             FoodSubCat f=foodSubCatRepo.findById(o.getFoodSubCat().getId()).orElseThrow();
@@ -52,8 +52,8 @@ public class OrderService {
     }
     public List<Orders> getUserAll(){
         Authentication auth=SecurityContextHolder.getContext().getAuthentication();
-        String userName= auth.getName();
-        User user=userService.findByUserName(userName);
+        String username= auth.getName();
+        User user=userService.findByUsername(username);
         List<Orders> list= Collections.singletonList(orderRepo.findById(user.getId()).orElseThrow());
         return list;
     }

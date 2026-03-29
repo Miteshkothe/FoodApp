@@ -2,7 +2,7 @@ spring:
   application:
     name: FS
   datasource:
-    url: jdbc:mysql://localhost:3306/FS
+    url: jdbc:mysql://localhost:33060+/FS
     username: root
     password: Mrprince96@
 
@@ -13,7 +13,4 @@ spring:
   properties:
     hibernate:
       dialect: org.hibernate.dialect.MySQLDialect
-  security:
-    user:
-      name: Mitesh
-      password: 123
+

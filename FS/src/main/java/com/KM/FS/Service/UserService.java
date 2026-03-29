@@ -12,19 +12,19 @@ import org.springframework.stereotype.Service;
 public class UserService implements UserDetailsService {
     @Autowired
     private UserRepo userRepo;
-    public UserDetails loadUserByUsername(String userName) throws UsernameNotFoundException {
-        User user=userRepo.findByUserName(userName);
+    public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
+        User user=userRepo.findByUsername(username);
         if(user==null) {
-            throw new UsernameNotFoundException(userName);
+            throw new UsernameNotFoundException(username);
         }
         return org.springframework.security.core.userdetails.User.builder()
-                .username(user.getUserName())
+                .username(user.getUsername())
                 .password(user.getPassword())
                 .authorities(user.getRoles().toArray(new String[0]))
                 .build();
     }
-    public User findByUserName(String userName){
-        User user=userRepo.findByUserName(userName);
+    public User findByUsername(String username){
+        User user=userRepo.findByUsername(username);
         return user;
     }
 

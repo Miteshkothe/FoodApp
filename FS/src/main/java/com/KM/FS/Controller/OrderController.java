@@ -20,7 +20,6 @@ import java.util.Collections;
 import java.util.List;
 @RestController
 @RequestMapping("/Order")
-@CrossOrigin(origins = "*")
 @Slf4j
 public class OrderController {
     @Autowired
